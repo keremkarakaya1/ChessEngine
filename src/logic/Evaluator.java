@@ -13,8 +13,9 @@ public final class Evaluator {
     public static int evaluate(Board board) {
         int materialDifference = evaluateMaterial(board);
         int pawnDifference = evaluatePawnStructure(board);
+        int positionalDifference = evaluatePiecePositions(board);
 
-        return materialDifference + pawnDifference;
+        return materialDifference + pawnDifference + positionalDifference;
     }
 
     private static int evaluatePawnStructure(Board board) {

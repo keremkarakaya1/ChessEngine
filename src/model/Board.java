@@ -27,10 +27,31 @@ public class Board {
     public void createPosition(List<WebElement> list) {
         for (int i = 0; i < list.size(); i++) {
             String[] parts = list.get(i).getAttribute("class").split(" ");
-            String pos = parts[2];
+            String pieceAndColor = "";
+            String pos = "";
 
-            char color = parts[1].charAt(0);
-            char piece = parts[1].charAt(1);
+            for (int j = 0; j < parts.length; j++) {
+                if (parts[j].length() == 2) {
+                    char first = parts[j].charAt(0);
+
+                    if (first == 'w' || first == 'b') {
+                        pieceAndColor = parts[j];
+                    }
+                }
+
+                if (parts[j].startsWith("square")) {
+                    pos = parts[j];
+                }
+            }
+
+
+            if (pieceAndColor.isEmpty() || pos.isEmpty()) {
+                continue;
+            }
+
+
+            char color = pieceAndColor.charAt(0);
+            char piece = pieceAndColor.charAt(1);
 
             int col = pos.charAt(7) - '0' - 1;
             int row = pos.charAt(8) - '0' - 1;
