@@ -1,18 +1,83 @@
+import logic.Engine;
 import logic.MoveGenerator;
+import logic.MoveIO;
 import logic.RuleChecker;
 import model.Board;
 import model.Move;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.safari.SafariDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.chrome.ChromeOptions;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Scanner;
 
 public class Main {
+    public static void start(Board board, int engineColor, int depth) {
+        System.out.println("NO UNDERPROMOTIONS, BOT DOES NOT STOP AT CHECKMATE OR STALEMATE");
+        System.out.println("IF THERE IS NO RESPONSE WITHIN 3m20s, game returns");
+
+        int turn = 1;
+
+        if (engineColor != 1 && engineColor != -1) {
+            System.out.println("INVALID COLOR");
+            return;
+        }
+
+        MoveIO moveIO = new MoveIO(engineColor);
+
+        while (true) {
+            if (engineColor == turn) {
+                Move move = Engine.play(board, depth, engineColor);
+
+                if (move == null) {
+                    System.out.println("ENGINE OUT OF MOVES");
+                    return;
+                }
+
+                board.applyMove(move);
+                moveIO.inputMove(move);
+            } else {
+                boolean played = false;
+                int retryCount = 0;
+                int cap = 250;
+
+                List<Move> possibleMoves = MoveGenerator.generateMoves(board, engineColor == 1 ? -1 : 1);
+
+                for (int i = possibleMoves.size() - 1; i >= 0; i--) {
+                    if (!RuleChecker.isLegalMove(possibleMoves.get(i), board, engineColor == 1 ? -1 : 1)) {
+                        possibleMoves.remove(i);
+                    }
+                }
+
+                if (possibleMoves.isEmpty()) {
+                    System.out.println("YOU ARE OUT OF MOVES");
+
+                    if (RuleChecker.kingIsInCheck(board, engineColor == 1 ? -1 : 1)) {
+                        System.out.println("CHECKMATE");
+                    } else {
+                        System.out.println("STALEMATE");
+                    }
+
+                    return;
+                }
+
+                while (!played) {
+                    try {
+                        Thread.sleep(800);
+                    } catch (Exception e) {}
+
+                    played = moveIO.readMovePlayed(board);
+                    retryCount++;
+
+                    if (retryCount == cap) {
+                        System.out.println("ERROR OPPONENT NO MOVE?");
+                        return;
+                    }
+                }
+            }
+
+            turn = turn == 1 ? -1 : 1;
+        }
+    }
+
     public static long perft(Board board, int depth, int color) {
         if (depth == 0) {
             return 1;
@@ -37,35 +102,18 @@ public class Main {
         return total;
     }
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
 
-        SafariDriver driver = new SafariDriver();
-        driver.get("https://www.chess.com/register?returnUrl=https://www.chess.com/");
-        System.out.println(driver.getTitle());
-        driver.findElement(By.className("security-login-button")).click();
-        //driver.findElement(By.id("")).click();
+        ChromeOptions options = new ChromeOptions();
+        options.setExperimentalOption("debuggerAddress", "localhost:9222");
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
-        WebElement button = wait.until(
-                ExpectedConditions.elementToBeClickable(By.id("onetrust-accept-btn-handler"))
-        );
-
-        button.click();
-        System.out.println(driver.findElements(By.id("onetrust-accept-btn-handler")).size());
-        driver.quit();
-
-
-
-//driver.quit();
-
-        //driver.findElement(By.className("piece")).click();
-
-
-
-
-        Board board = new Board();
+        Board board = new Board(true);
         Scanner scanner = new Scanner(System.in);
+        int depth = 4;
+
+        System.out.println("ENTER ENGINE COLOR: 1 -> white, -1 -> black");
+        start(board, scanner.nextInt(), depth);
+
         /*
         System.out.println(perft(board, 5, 1));
         long time = System.nanoTime();
@@ -76,21 +124,6 @@ public class Main {
 
 /*
         while (true) {
-            Move engineMove = Engine.play(board, 4, 1);
-
-            int[] from = engineMove.getPosBefore();
-            int[] to = engineMove.getPosAfter();
-
-            String t = "" + (char) ('a' + from[1]) + (char) ('1' + from[0])
-                       + (char) ('a' + to[1]) + (char) ('1' + to[0]);
-
-            System.out.println(t);
-
-
-
-            board.applyMove(engineMove);
-
-
             String text = scanner.nextLine();
 
             int[] pre = {text.charAt(1) - '1', text.charAt(0) - 'a'};
@@ -110,6 +143,20 @@ public class Main {
                     promotion == 1 ? Piece.QUEEN_WHITE : null,
                     en));
 
+
+            Move engineMove = Engine.play(board, 4, -1);
+
+            int[] from = engineMove.getPosBefore();
+            int[] to = engineMove.getPosAfter();
+
+            String t = "" + (char) ('a' + from[1]) + (char) ('1' + from[0])
+                       + (char) ('a' + to[1]) + (char) ('1' + to[0]);
+
+            System.out.println(t);
+
+
+
+            board.applyMove(engineMove);
 
         }
 

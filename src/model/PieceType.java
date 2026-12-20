@@ -1,5 +1,7 @@
 package model;
 
+import java.util.Map;
+
 public enum PieceType {
     PAWN(new int[][] {{1, 0}, {2, 0}, {1, 1}, {1, -1}}, 1, false),
     BISHOP(new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}, 3, true),
@@ -13,6 +15,15 @@ public enum PieceType {
     private final int value;
     private final boolean sliding;
     private final int[][] offset;
+
+    public static final Map<Character, PieceType> notationToType = Map.of(
+            'p',PAWN,
+            'b',BISHOP,
+            'n', KNIGHT,
+            'r', ROOK,
+            'q', QUEEN,
+            'k', KING
+    );
 
      PieceType(int[][] offset, int value, boolean sliding) {
         this.value = value;

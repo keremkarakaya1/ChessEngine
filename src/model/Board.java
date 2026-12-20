@@ -1,5 +1,8 @@
 package model;
 
+import org.openqa.selenium.WebElement;
+
+import java.util.List;
 import java.util.Stack;
 
 public class Board {
@@ -11,11 +14,30 @@ public class Board {
     private static final byte CLEAR_WHITE_RIGHTS_MASK = 3;
     private static final byte CLEAR_BLACK_RIGHTS_MASK = 12;
 
-    public Board() {
+    public Board(boolean setup) {
         moveHistory = new Stack<>();
         castlingRightsStack = new Stack<>();
         board = new Piece[8][8];
-        setBoard();
+
+        if (setup) {
+            setDefaultBoard();
+        }
+    }
+
+    public void createPosition(List<WebElement> list) {
+        for (int i = 0; i < list.size(); i++) {
+            String[] parts = list.get(i).getAttribute("class").split(" ");
+            String pos = parts[2];
+
+            char color = parts[1].charAt(0);
+            char piece = parts[1].charAt(1);
+
+            int col = pos.charAt(7) - '0' - 1;
+            int row = pos.charAt(8) - '0' - 1;
+
+            board[row][col] = Piece.map.get(color == 'w' ? 1 : -1).get(PieceType.notationToType.get(piece).ordinal());
+
+        }
     }
 
     public boolean canCastle(int color, boolean kingSide) {
@@ -145,7 +167,19 @@ public class Board {
         board[posAfter[0]][posAfter[1]] = move.getCapturedPiece();
     }
 
-    private void setBoard() {
+    public boolean samePosition(Board another) {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                if (this.getPieceAt(i, j) != another.getPieceAt(i, j)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private void setDefaultBoard() {
         for (int i = 0; i < board[0].length; i++) {
             board[6][i] = Piece.PAWN_BLACK;
             board[1][i] = Piece.PAWN_WHITE;
