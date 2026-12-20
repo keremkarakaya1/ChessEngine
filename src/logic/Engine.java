@@ -31,7 +31,7 @@ public final class Engine {
 
         for (int i = 0; i < moves.size(); i++) {
             board.applyMove(moves.get(i));
-            int eval = -search(board, depth - 1, color == 1 ? -1 : 1);
+            int eval = -search(board, depth - 1, 2, color == 1 ? -1 : 1);
 
             if (evaluation < eval) {
                 evaluation = eval;
@@ -48,7 +48,7 @@ public final class Engine {
         return best;
     }
 
-    private static int search(Board board, int depth, int color) {
+    private static int search(Board board, int depth, int extensionsLeft, int color) {
         if (depth == 0) {
             return Evaluator.evaluate(board) * color;
         }
@@ -69,11 +69,16 @@ public final class Engine {
             }
         }
 
+        if (moves.size() <= 7 && extensionsLeft > 0) {
+            depth++;
+            extensionsLeft--;
+        }
+
         int total = -100_000_000;
 
         for (int i = 0; i < moves.size(); i++) {
             board.applyMove(moves.get(i));
-            int eval = -search(board, depth - 1, color == 1 ? -1 : 1);
+            int eval = -search(board, depth - 1, extensionsLeft, color == 1 ? -1 : 1);
 
             if (total < eval) {
                 total = eval;

@@ -9,6 +9,8 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import java.util.List;
 import java.util.Scanner;
 
+//TODO PRUNING
+
 public class Main {
     public static void start(Board board, int engineColor, int depth) {
         System.out.println("NO UNDERPROMOTIONS, BOT DOES NOT STOP AT CHECKMATE OR STALEMATE");
