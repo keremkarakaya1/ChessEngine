@@ -8,7 +8,9 @@ import java.util.Stack;
 public class Board {
     private final Piece[][] board;
     private final Stack<Move> moveHistory;
+    private final Stack<Long> positionHashHistory;
     private final Stack<Byte> castlingRightsStack;
+    private final ZobristHash zobristHash;
     private byte castlingRightsState = 15;
 
     private static final byte CLEAR_WHITE_RIGHTS_MASK = 3;
@@ -16,11 +18,15 @@ public class Board {
 
     public Board(boolean setup) {
         moveHistory = new Stack<>();
+        positionHashHistory = new Stack<>();
         castlingRightsStack = new Stack<>();
+        zobristHash = new ZobristHash(1);
         board = new Piece[8][8];
 
         if (setup) {
             setDefaultBoard();
+            long hash = zobristHash.hash(this);
+            positionHashHistory.push(hash);
         }
     }
 
@@ -59,6 +65,27 @@ public class Board {
             board[row][col] = Piece.map.get(color == 'w' ? 1 : -1).get(PieceType.notationToType.get(piece).ordinal());
 
         }
+
+        long hash = zobristHash.hash(this);
+        positionHashHistory.push(hash);
+    }
+
+
+    public long getLastHash() {
+        return positionHashHistory.peek();
+    }
+
+
+    public int countPositionSeen(long hash) {
+        int res = 0;
+
+        for (int i = positionHashHistory.size() - 1; i >= 0; i-=2) {
+            if (positionHashHistory.get(i) == hash) {
+                res++;
+            }
+        }
+
+        return res;
     }
 
     public boolean canCastle(int color, boolean kingSide) {
@@ -152,6 +179,8 @@ public class Board {
         }
 
         addMove(move);
+        long hash = zobristHash.hash(this);
+        positionHashHistory.push(hash);
     }
 
     public void undoMove(Move move) {
@@ -159,7 +188,7 @@ public class Board {
         int[] posAfter = move.getPosAfter();
 
         removeLastMove();
-
+        positionHashHistory.pop();
         castlingRightsState = getRights();
         popRights();
 

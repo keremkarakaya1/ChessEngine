@@ -12,7 +12,7 @@ import java.util.Scanner;
 //TODO PRUNING
 
 public class Main {
-    public static void start(Board board, int engineColor, int depth) {
+    public static void start(Board board, int engineColor, int depth, String port) {
         System.out.println("NO UNDERPROMOTIONS, BOT DOES NOT STOP AT CHECKMATE OR STALEMATE");
         System.out.println("IF THERE IS NO RESPONSE WITHIN 3m20s, game returns");
 
@@ -23,7 +23,7 @@ public class Main {
             return;
         }
 
-        MoveIO moveIO = new MoveIO(engineColor);
+        MoveIO moveIO = new MoveIO(engineColor, port);
 
         while (true) {
             if (engineColor == turn) {
@@ -105,16 +105,18 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("enter port");
+        String port = scanner.nextLine();
 
         ChromeOptions options = new ChromeOptions();
-        options.setExperimentalOption("debuggerAddress", "localhost:9222");
+        options.setExperimentalOption("debuggerAddress", "localhost:" + port);
 
         Board board = new Board(true);
-        Scanner scanner = new Scanner(System.in);
         int depth = 4;
 
         System.out.println("ENTER ENGINE COLOR: 1 -> white, -1 -> black");
-        start(board, scanner.nextInt(), depth);
+        start(board, scanner.nextInt(), depth, port);
 
         /*
         System.out.println(perft(board, 5, 1));

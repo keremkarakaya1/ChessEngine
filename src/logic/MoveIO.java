@@ -16,9 +16,9 @@ public class MoveIO {
     private final WebDriver driver;
     private final int engineColor;
 
-    public MoveIO(int engineColor) {
+    public MoveIO(int engineColor, String port) {
         ChromeOptions options = new ChromeOptions();
-        options.setExperimentalOption("debuggerAddress", "localhost:9222");
+        options.setExperimentalOption("debuggerAddress", "localhost:" + port);
 
         this.engineColor = engineColor;
         driver = new ChromeDriver(options);

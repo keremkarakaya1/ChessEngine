@@ -49,6 +49,10 @@ public final class Engine {
     }
 
     private static int search(Board board, int depth, int extensionsLeft, int color) {
+        if (board.countPositionSeen(board.getLastHash()) >= 2) {
+            return 0;
+        }
+
         if (depth == 0) {
             return Evaluator.evaluate(board) * color;
         }
