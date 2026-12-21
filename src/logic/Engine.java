@@ -2,6 +2,7 @@ package logic;
 
 import model.Board;
 import model.Move;
+import model.Piece;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public final class Engine {
 
         for (int i = 0; i < moves.size(); i++) {
             board.applyMove(moves.get(i));
-            int eval = -search(board, depth - 1, 2, -100_000_000 , -evaluation, color == 1 ? -1 : 1);
+            int eval = -search(board, depth - 1, 2, -100_000_000, -evaluation, color == 1 ? -1 : 1);
 
             if (evaluation < eval) {
                 evaluation = eval;
@@ -54,7 +55,7 @@ public final class Engine {
         }
 
         if (depth == 0) {
-            return Evaluator.evaluate(board) * color;
+            return quiesce(board, alfa, beta, color);
         }
 
         List<Move> moves = MoveGenerator.generateMoves(board, color);
@@ -99,6 +100,73 @@ public final class Engine {
         }
 
         return total;
+    }
+
+    private static int quiesce(Board board, int alfa, int beta, int color) {
+        int standPat = Evaluator.evaluate(board) * color;
+
+        if (standPat >= beta) {
+            return standPat;
+        }
+
+        if (standPat > alfa) {
+            alfa = standPat;
+        }
+
+        int best = standPat;
+
+        List<Move> moves = MoveGenerator.generateMoves(board, color);
+
+        for (int i = moves.size() - 1; i >= 0; i--) {
+            Move move = moves.get(i);
+
+            if (move.getCapturedPiece() == null && move.getPromotionPiece() == null) {
+                moves.remove(i);
+            }
+        }
+
+        moves.sort((a, b) -> captureScore(b) - captureScore(a));
+
+        for (int i = 0; i < moves.size(); i++) {
+            Move move = moves.get(i);
+
+            if (!RuleChecker.isLegalMove(move, board, color)) {
+                continue;
+            }
+
+            board.applyMove(move);
+            int eval = -quiesce(board, -beta, -alfa, color == 1 ? -1 : 1);
+            board.undoMove(move);
+
+            if (eval > best) {
+                best = eval;
+            }
+
+            if (best > alfa) {
+                alfa = best;
+            }
+
+            if (alfa >= beta) {
+                break;
+            }
+        }
+
+        return best;
+    }
+
+    private static int captureScore(Move move) {
+        Piece captured = move.getCapturedPiece();
+        int score = 0;
+
+        if (captured != null) {
+            score += captured.getType().getValue() * 10 - move.getPiece().getType().getValue();
+        }
+
+        if (move.getPromotionPiece() != null) {
+            score += 100;
+        }
+
+        return score;
     }
 
 }
